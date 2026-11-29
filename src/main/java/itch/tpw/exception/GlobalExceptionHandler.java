@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -80,5 +82,17 @@ public class GlobalExceptionHandler {
 			body.put("errores", errores);
 		}
 		return new ResponseEntity<>(body, status);
+	}
+	
+	//no hay token, está vencido o es inválido
+	@ExceptionHandler(AuthenticationException.class)
+	public ResponseEntity<Map<String, Object>> manejarNoAutenticado(AuthenticationException ex) {
+	    return construirRespuesta(HttpStatus.UNAUTHORIZED, "Se requiere un access token válido", null);
+	}
+
+	//token válido pero sin el rol necesario
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<Map<String, Object>> manejarAccesoDenegado(AccessDeniedException ex) {
+	    return construirRespuesta(HttpStatus.FORBIDDEN, "No tiene permisos para realizar esta operación", null);
 	}
 }
